@@ -1,5 +1,54 @@
-use tokio_postgres::{Client, NoTls};
+use tokio_postgres::{Client, NoTls, Row};
+use tokio_postgres::types::Type;
 use crate::types::{ConnectionConfig, ColumnInfo, ColumnDef};
+
+/// 根据 PostgreSQL 列类型将值转换为字符串显示。
+/// 不同类型的值需要用对应的 Rust 类型提取再转字符串。
+fn pg_value_to_string(row: &Row, i: usize) -> String {
+    let t = row.columns()[i].type_();
+    match *t {
+        Type::BOOL => row.try_get::<_, bool>(i).map(|v| v.to_string()).unwrap_or_else(|_| "NULL".into()),
+        Type::INT2 => row.try_get::<_, i16>(i).map(|v| v.to_string()).unwrap_or_else(|_| "NULL".into()),
+        Type::INT4 => row.try_get::<_, i32>(i).map(|v| v.to_string()).unwrap_or_else(|_| "NULL".into()),
+        Type::INT8 => row.try_get::<_, i64>(i).map(|v| v.to_string()).unwrap_or_else(|_| "NULL".into()),
+        Type::FLOAT4 => row.try_get::<_, f32>(i).map(|v| v.to_string()).unwrap_or_else(|_| "NULL".into()),
+        Type::FLOAT8 => row.try_get::<_, f64>(i).map(|v| v.to_string()).unwrap_or_else(|_| "NULL".into()),
+        Type::NUMERIC => row.try_get::<_, String>(i).unwrap_or_else(|_| "NULL".into()),
+        Type::TEXT | Type::VARCHAR | Type::BPCHAR | Type::CHAR => {
+            match row.try_get::<_, Option<&str>>(i) {
+                Ok(Some(v)) => v.to_string(),
+                Ok(None) => "NULL".into(),
+                Err(_) => row.try_get::<_, String>(i).unwrap_or_else(|_| "NULL".into()),
+            }
+        }
+        Type::JSON | Type::JSONB => row.try_get::<_, String>(i).unwrap_or_else(|_| "NULL".into()),
+        Type::DATE => row.try_get::<_, chrono::NaiveDate>(i)
+            .map(|v| v.to_string())
+            .unwrap_or_else(|_| "NULL".into()),
+        Type::TIME => row.try_get::<_, chrono::NaiveTime>(i)
+            .map(|v| v.to_string())
+            .unwrap_or_else(|_| "NULL".into()),
+        Type::TIMESTAMP => row.try_get::<_, chrono::NaiveDateTime>(i)
+            .map(|v| v.to_string())
+            .unwrap_or_else(|_| "NULL".into()),
+        Type::TIMESTAMPTZ => row.try_get::<_, chrono::DateTime<chrono::Utc>>(i)
+            .map(|v| v.to_rfc3339())
+            .unwrap_or_else(|_| "NULL".into()),
+        ref other if other == &Type::BYTEA => {
+            row.try_get::<_, Vec<u8>>(i)
+                .map(|v| format!("[{} 字节]", v.len()))
+                .unwrap_or_else(|_| "NULL".into())
+        }
+        _ => {
+            if let Ok(v) = row.try_get::<_, String>(i) { return v; }
+            if let Ok(v) = row.try_get::<_, i32>(i) { return v.to_string(); }
+            if let Ok(v) = row.try_get::<_, i64>(i) { return v.to_string(); }
+            if let Ok(v) = row.try_get::<_, f64>(i) { return v.to_string(); }
+            if let Ok(v) = row.try_get::<_, bool>(i) { return v.to_string(); }
+            "NULL".into()
+        }
+    }
+}
 
 pub async fn connect(config: &ConnectionConfig) -> Result<(Client, String), String> {
     let conn_str = format!(
@@ -135,7 +184,7 @@ pub async fn execute_query(
         .iter()
         .map(|row| {
             (0..columns.len())
-                .map(|i| row.try_get::<_, &str>(i).unwrap_or("NULL").to_string())
+                .map(|i| pg_value_to_string(row, i))
                 .collect()
         })
         .collect();
