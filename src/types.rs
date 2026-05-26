@@ -55,11 +55,43 @@ impl Default for SidebarState {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CompletionState {
+    pub visible: bool,
+    pub items: Vec<String>,
+    pub selected: usize,
+}
+
+impl Default for CompletionState {
+    fn default() -> Self {
+        Self { visible: false, items: Vec::new(), selected: 0 }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HistoryPopup {
+    pub visible: bool,
+    pub items: Vec<String>,
+    pub selected: usize,
+    pub filter: String,
+}
+
+impl Default for HistoryPopup {
+    fn default() -> Self {
+        Self { visible: false, items: Vec::new(), selected: 0, filter: String::new() }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EditorState {
     pub lines: Vec<String>,
     pub cursor_line: usize,
     pub cursor_col: usize,
     pub scroll_offset: u16,
+    pub history: Vec<String>,
+    pub history_idx: Option<usize>,
+    pub history_saved: String,
+    pub completion: CompletionState,
+    pub history_popup: HistoryPopup,
 }
 
 impl Default for EditorState {
@@ -69,6 +101,11 @@ impl Default for EditorState {
             cursor_line: 0,
             cursor_col: 0,
             scroll_offset: 0,
+            history: Vec::new(),
+            history_idx: None,
+            history_saved: String::new(),
+            completion: CompletionState::default(),
+            history_popup: HistoryPopup::default(),
         }
     }
 }

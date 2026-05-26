@@ -5,6 +5,38 @@ mod event;
 mod types;
 mod ui;
 
+const SQL_KEYWORDS: &[&str] = &[
+    "SELECT", "FROM", "WHERE", "AND", "OR", "NOT", "IN", "IS", "NULL",
+    "AS", "ON", "JOIN", "LEFT", "RIGHT", "INNER", "OUTER", "CROSS", "FULL",
+    "UNION", "ALL", "DISTINCT", "ORDER", "BY", "ASC", "DESC",
+    "GROUP", "HAVING", "LIMIT", "OFFSET", "TOP",
+    "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE",
+    "CREATE", "TABLE", "ALTER", "DROP", "INDEX", "VIEW",
+    "IF", "EXISTS", "PRIMARY", "KEY", "FOREIGN", "REFERENCES",
+    "CONSTRAINT", "DEFAULT", "CHECK", "UNIQUE", "CASCADE",
+    "BEGIN", "COMMIT", "ROLLBACK", "WITH", "RECURSIVE",
+    "CASE", "WHEN", "THEN", "ELSE", "END",
+    "CAST", "COALESCE", "NULLIF",
+    "TRUE", "FALSE", "BETWEEN", "LIKE", "ILIKE",
+    "COUNT", "SUM", "AVG", "MIN", "MAX",
+    "EXISTS", "ANY", "SOME", "INTERSECT", "EXCEPT",
+    "FETCH", "NEXT", "ROWS", "ONLY",
+    "OVER", "PARTITION", "ROW_NUMBER", "RANK", "DENSE_RANK",
+    "LAG", "LEAD", "FIRST_VALUE", "LAST_VALUE",
+    "EXPLAIN", "ANALYZE", "VACUUM", "ANALYSE",
+    "SERIAL", "BIGSERIAL", "SMALLSERIAL",
+    "INTEGER", "BIGINT", "SMALLINT", "NUMERIC", "DECIMAL",
+    "CHARACTER", "VARYING", "TEXT", "BOOLEAN", "DATE", "TIMESTAMP", "TIME",
+    "ZONE", "INTERVAL", "UUID", "JSON", "JSONB", "BYTEA",
+    "ARRAY", "ENUM", "TYPE", "DOMAIN",
+    "CURRENT_DATE", "CURRENT_TIME", "CURRENT_TIMESTAMP", "NOW",
+    "ROW", "TYPE", "LANGUAGE", "RETURNS", "CALLED", "STABLE", "VOLATILE",
+    "SECURITY", "INVOKER", "DEFINER",
+    "GRANT", "REVOKE", "ROLE", "USER", "PUBLIC",
+    "TRUNCATE", "REINDEX", "CLUSTER",
+    "EXECUTE", "FUNCTION", "PROCEDURE", "TRIGGER",
+];
+
 use clap::Parser;
 use crossterm::{
     terminal::{self, EnterAlternateScreen, LeaveAlternateScreen},
@@ -60,6 +92,42 @@ async fn main() -> io::Result<()> {
     }
 
     Ok(())
+}
+
+fn get_current_word(editor: &EditorState) -> String {
+    if editor.lines.is_empty() || editor.cursor_line >= editor.lines.len() {
+        return String::new();
+    }
+    let line = &editor.lines[editor.cursor_line];
+    let col = editor.cursor_col.min(line.len());
+    if col == 0 {
+        return String::new();
+    }
+    let before = &line[..col];
+    let word_start = before.rfind(|c: char| !c.is_alphanumeric() && c != '_').map(|i| i + 1).unwrap_or(0);
+    before[word_start..].to_string()
+}
+
+fn update_completion(editor: &mut EditorState) {
+    if editor.history_popup.visible {
+        return;
+    }
+    let word = get_current_word(editor);
+    if word.len() >= 1 {
+        let upper = word.to_uppercase();
+        let matches: Vec<String> = SQL_KEYWORDS.iter()
+            .filter(|kw| kw.starts_with(&upper))
+            .map(|s| s.to_string())
+            .collect();
+        if !matches.is_empty() {
+            editor.completion.visible = true;
+            editor.completion.items = matches;
+            editor.completion.selected = 0;
+            return;
+        }
+    }
+    editor.completion.visible = false;
+    editor.completion.items.clear();
 }
 
 async fn run_app<B: ratatui::backend::Backend>(terminal: &mut Terminal<B>, app: &mut App) -> io::Result<()> {
@@ -255,14 +323,41 @@ async fn apply_action(app: &mut App, action: Action) {
         Action::InsertChar(c) => {
             if app.state.active_panel == Panel::Editor {
                 let editor = &mut app.state.editor;
+                if editor.history_popup.visible {
+                    editor.history_popup.filter.push(c);
+                    let filter = editor.history_popup.filter.to_uppercase();
+                    editor.history_popup.items = editor.history.iter()
+                        .rev()
+                        .filter(|s| s.to_uppercase().contains(&filter))
+                        .cloned()
+                        .collect();
+                    editor.history_popup.selected = 0;
+                    return;
+                }
                 let line = &mut editor.lines[editor.cursor_line];
                 line.insert(editor.cursor_col, c);
                 editor.cursor_col += 1;
+                update_completion(editor);
             }
         }
         Action::BackspaceChar => {
             if app.state.active_panel == Panel::Editor {
                 let editor = &mut app.state.editor;
+                if editor.history_popup.visible {
+                    editor.history_popup.filter.pop();
+                    let filter = editor.history_popup.filter.to_uppercase();
+                    if filter.is_empty() {
+                        editor.history_popup.items = editor.history.iter().rev().cloned().collect();
+                    } else {
+                        editor.history_popup.items = editor.history.iter()
+                            .rev()
+                            .filter(|s| s.to_uppercase().contains(&filter))
+                            .cloned()
+                            .collect();
+                    }
+                    editor.history_popup.selected = 0;
+                    return;
+                }
                 if editor.cursor_col > 0 {
                     let line = &mut editor.lines[editor.cursor_line];
                     line.remove(editor.cursor_col - 1);
@@ -274,6 +369,7 @@ async fn apply_action(app: &mut App, action: Action) {
                     editor.cursor_line -= 1;
                     editor.cursor_col = prev_line_len;
                 }
+                update_completion(editor);
             }
         }
         Action::DeleteChar => {
@@ -287,6 +383,7 @@ async fn apply_action(app: &mut App, action: Action) {
                     let next_line = editor.lines.remove(editor.cursor_line + 1);
                     editor.lines[editor.cursor_line].push_str(&next_line);
                 }
+                update_completion(editor);
             }
         }
         Action::Newline => {
@@ -301,18 +398,23 @@ async fn apply_action(app: &mut App, action: Action) {
             }
         }
 
-        Action::ExecuteSql => {
+                        Action::ExecuteSql => {
             if app.state.active_panel == Panel::Editor {
                 if let Some(client) = &app.db_client {
                     let sql = app.state.editor.lines.join("\n");
                     if !sql.trim().is_empty() {
+                        let trimmed = sql.trim().to_string();
+                        if app.state.editor.history.last() != Some(&trimmed) {
+                            app.state.editor.history.push(trimmed);
+                        }
+                        app.state.editor.history_idx = None;
+                        app.state.editor.history_saved.clear();
                         match db::execute_query(client, &sql).await {
                             Ok((columns, rows, status_msg)) => {
                                 let tab_title = format!("Q{}", app.state.results.tabs.len() + 1);
                                 let tab = ResultTab::new(tab_title, columns, rows, status_msg);
                                 app.state.results.tabs.push(tab);
                                 app.state.results.active_tab = app.state.results.tabs.len() - 1;
-                                app.state.active_panel = Panel::Results;
                             }
                             Err(e) => {
                                 let error_tab = ResultTab::new(
@@ -338,6 +440,137 @@ async fn apply_action(app: &mut App, action: Action) {
         Action::SwitchTabRight => {
             if app.state.results.active_tab + 1 < app.state.results.tabs.len() {
                 app.state.results.active_tab += 1;
+            }
+        }
+
+        Action::CloseTab => {
+            if !app.state.results.tabs.is_empty() {
+                let idx = app.state.results.active_tab;
+                app.state.results.tabs.remove(idx);
+                if !app.state.results.tabs.is_empty() {
+                    app.state.results.active_tab = app.state.results.active_tab.min(app.state.results.tabs.len() - 1);
+                }
+            }
+        }
+
+        Action::PopupPrev => {
+            if app.state.editor.history_popup.visible {
+                let p = &mut app.state.editor.history_popup;
+                if p.selected > 0 { p.selected -= 1; }
+            } else if app.state.editor.completion.visible {
+                let c = &mut app.state.editor.completion;
+                if c.selected > 0 { c.selected -= 1; }
+            }
+        }
+        Action::PopupNext => {
+            if app.state.editor.history_popup.visible {
+                let p = &mut app.state.editor.history_popup;
+                if p.selected + 1 < p.items.len() { p.selected += 1; }
+            } else if app.state.editor.completion.visible {
+                let c = &mut app.state.editor.completion;
+                if c.selected + 1 < c.items.len() { c.selected += 1; }
+            }
+        }
+        Action::PopupAccept => {
+            if app.state.editor.history_popup.visible {
+                let item = {
+                    let p = &app.state.editor.history_popup;
+                    p.items.get(p.selected).cloned()
+                };
+                if let Some(item) = item {
+                    app.state.editor.lines = item.split('\n').map(String::from).collect();
+                    if app.state.editor.lines.is_empty() {
+                        app.state.editor.lines = vec![String::new()];
+                    }
+                    app.state.editor.cursor_line = app.state.editor.lines.len() - 1;
+                    app.state.editor.cursor_col = app.state.editor.lines[app.state.editor.cursor_line].len();
+                    app.state.editor.scroll_offset = 0;
+                }
+                app.state.editor.history_popup.visible = false;
+            } else if app.state.editor.completion.visible {
+                let kw = {
+                    let c = &app.state.editor.completion;
+                    c.items.get(c.selected).cloned()
+                };
+                if let Some(kw) = kw {
+                    let editor = &mut app.state.editor;
+                    let line = editor.cursor_line;
+                    let col = editor.cursor_col;
+                    let content = editor.lines[line].clone();
+                    let before = &content[..col.min(content.len())];
+                    let word_start = before.rfind(|c: char| !c.is_alphanumeric() && c != '_').map(|i| i + 1).unwrap_or(0);
+                    let suffix = &content[col..];
+                    editor.lines[line] = format!("{}{}{}", &content[..word_start], &kw, suffix);
+                    editor.cursor_col = word_start + kw.len();
+                }
+                app.state.editor.completion.visible = false;
+                app.state.editor.completion.items.clear();
+            }
+        }
+        Action::PopupDismiss => {
+            app.state.editor.history_popup.visible = false;
+            app.state.editor.history_popup.filter.clear();
+            app.state.editor.completion.visible = false;
+            app.state.editor.completion.items.clear();
+        }
+        Action::ToggleHistory => {
+            if app.state.active_panel == Panel::Editor {
+                let popup = &mut app.state.editor.history_popup;
+                popup.visible = !popup.visible;
+                if popup.visible {
+                    popup.items = app.state.editor.history.clone();
+                    popup.items.reverse();
+                    popup.selected = 0;
+                }
+            }
+        }
+
+        Action::HistoryPrev => {
+            if app.state.active_panel == Panel::Editor {
+                let editor = &mut app.state.editor;
+                if editor.history.is_empty() {
+                    return;
+                }
+                if editor.history_idx.is_none() {
+                    editor.history_saved = editor.lines.join("\n");
+                    editor.history_idx = Some(editor.history.len() - 1);
+                } else if editor.history_idx.unwrap() > 0 {
+                    editor.history_idx = Some(editor.history_idx.unwrap() - 1);
+                }
+                let idx = editor.history_idx.unwrap();
+                editor.lines = editor.history[idx].split('\n').map(String::from).collect();
+                if editor.lines.is_empty() {
+                    editor.lines = vec![String::new()];
+                }
+                editor.cursor_line = editor.lines.len() - 1;
+                editor.cursor_col = editor.lines[editor.cursor_line].len();
+                editor.scroll_offset = 0;
+            }
+        }
+        Action::HistoryNext => {
+            if app.state.active_panel == Panel::Editor {
+                let editor = &mut app.state.editor;
+                if let Some(idx) = editor.history_idx {
+                    if idx + 1 < editor.history.len() {
+                        editor.history_idx = Some(idx + 1);
+                        editor.lines = editor.history[idx + 1].split('\n').map(String::from).collect();
+                    } else {
+                        // 回到编辑的內容
+                        editor.history_idx = None;
+                        let saved = std::mem::take(&mut editor.history_saved);
+                        editor.lines = if saved.is_empty() {
+                            vec![String::new()]
+                        } else {
+                            saved.split('\n').map(String::from).collect()
+                        };
+                    }
+                    if editor.lines.is_empty() {
+                        editor.lines = vec![String::new()];
+                    }
+                    editor.cursor_line = editor.lines.len() - 1;
+                    editor.cursor_col = editor.lines[editor.cursor_line].len();
+                    editor.scroll_offset = 0;
+                }
             }
         }
 
