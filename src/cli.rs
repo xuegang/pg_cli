@@ -9,7 +9,7 @@ pub struct Cli {
     pub uri: Option<String>,
 
     /// Database host
-    #[arg(short = 'h', long, default_value = "localhost")]
+    #[arg(short = 'H', long, default_value = "localhost")]
     pub host: String,
 
     /// Database port

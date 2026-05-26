@@ -44,6 +44,7 @@ fn handle_sidebar_key(_app: &mut AppState, key: KeyEvent) -> Action {
 
 fn handle_editor_key(_app: &mut AppState, key: KeyEvent) -> Action {
     match key.code {
+        KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => Action::Quit,
         KeyCode::Enter => {
             if key.modifiers.contains(KeyModifiers::CONTROL) {
                 Action::ExecuteSql
@@ -66,6 +67,7 @@ fn handle_editor_key(_app: &mut AppState, key: KeyEvent) -> Action {
 
 fn handle_results_key(_app: &mut AppState, key: KeyEvent) -> Action {
     match (key.code, key.modifiers) {
+        (KeyCode::Char('c'), mods) if mods.contains(KeyModifiers::CONTROL) => Action::Quit,
         (KeyCode::Up, _) => Action::MoveUp,
         (KeyCode::Down, _) => Action::MoveDown,
         (KeyCode::Left, mods) if mods.contains(KeyModifiers::CONTROL) => Action::SwitchTabLeft,
