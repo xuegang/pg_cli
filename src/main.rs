@@ -1,6 +1,7 @@
 mod app;
 mod cli;
 mod db;
+mod event;
 mod types;
 mod ui;
 
