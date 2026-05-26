@@ -1,0 +1,15 @@
+/Users/tq/testopenspec/pg_cli/target/debug/deps/whoami-316a21d9f6151089.d: /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/lib.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/api.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/arch.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/conversions.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/desktop_env.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/error.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/langs.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os/unix.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/platform.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/result.rs
+
+/Users/tq/testopenspec/pg_cli/target/debug/deps/libwhoami-316a21d9f6151089.rmeta: /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/lib.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/api.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/arch.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/conversions.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/desktop_env.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/error.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/langs.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os/unix.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/platform.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/result.rs
+
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/lib.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/api.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/arch.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/conversions.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/desktop_env.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/error.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/langs.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/os/unix.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/platform.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/whoami-2.1.2/src/result.rs:

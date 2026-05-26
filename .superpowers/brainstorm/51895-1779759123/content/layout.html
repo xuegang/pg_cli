@@ -1,0 +1,103 @@
+<h2>pg_tui - 布局方案预览</h2>
+<p class="subtitle">你描述的四个区域布局如下，看看是否符合你的预期</p>
+
+<div class="mockup" style="max-width: 900px; margin: 0 auto; font-family: ui-monospace, monospace;">
+  <div class="mockup-header" style="background: #2d2d2d; color: #e0e0e0; padding: 8px 16px; border-radius: 6px 6px 0 0; font-weight: bold; text-align: center; border: 1px solid #444; border-bottom: none;">
+    pg_tui — PostgreSQL TUI Client
+  </div>
+
+  <div style="display: flex; min-height: 400px; border: 1px solid #444; border-bottom: none;">
+    <!-- Sidebar -->
+    <div style="width: 220px; background: #1e1e2e; color: #cdd6f4; padding: 8px; border-right: 1px solid #444; display: flex; flex-direction: column;">
+      <div style="font-weight: bold; color: #89b4fa; padding: 4px 0; border-bottom: 1px solid #313244; margin-bottom: 8px;">📁 Schemas</div>
+      <details open style="margin-left: 4px;">
+        <summary style="color: #a6e3a1; cursor: pointer;">public</summary>
+        <div style="padding-left: 16px;">
+          <div style="color: #89b4fa;">📄 users</div>
+          <div style="color: #89b4fa;">📄 orders</div>
+          <div style="color: #89b4fa;">📄 products</div>
+        </div>
+      </details>
+      <details style="margin-left: 4px; margin-top: 4px;">
+        <summary style="color: #a6e3a1; cursor: pointer;">information_schema</summary>
+        <div style="padding-left: 16px;">
+          <div style="color: #89b4fa;">📄 tables</div>
+          <div style="color: #89b4fa;">📄 columns</div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Right side -->
+    <div style="flex: 1; display: flex; flex-direction: column;">
+      <!-- SQL Input -->
+      <div style="flex: 1; background: #181825; color: #cdd6f4; padding: 8px; border-bottom: 1px solid #444;">
+        <div style="font-weight: bold; color: #fab387; margin-bottom: 4px;">📝 SQL Input</div>
+        <div style="background: #11111b; border: 1px solid #313244; border-radius: 4px; padding: 8px; min-height: 80px; color: #a6e3a1;">
+          SELECT * FROM users<br>
+          <span style="color: #89b4fa;">WHERE</span> created_at &gt; <span style="color: #fab387;">'2024-01-01'</span><br>
+          <span style="color: #89b4fa;">ORDER BY</span> name <span style="color: #f38ba8;">ASC</span><span style="animation: blink 1s infinite;">|</span>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div style="flex: 1.5; background: #181825; color: #cdd6f4; padding: 8px;">
+        <div style="font-weight: bold; color: #a6e3a1; margin-bottom: 4px;">📊 Results (5 rows)</div>
+        <div style="overflow-x: auto; border: 1px solid #313244; border-radius: 4px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+            <thead>
+              <tr style="background: #1e1e2e; color: #89b4fa;">
+                <th style="padding: 4px 8px; border: 1px solid #313244; text-align: left;">id</th>
+                <th style="padding: 4px 8px; border: 1px solid #313244; text-align: left;">name</th>
+                <th style="padding: 4px 8px; border: 1px solid #313244; text-align: left;">email</th>
+                <th style="padding: 4px 8px; border: 1px solid #313244; text-align: left;">created_at</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="color: #cdd6f4;">
+                <td style="padding: 4px 8px; border: 1px solid #313244;">1</td>
+                <td style="padding: 4px 8px; border: 1px solid #313244;">Alice</td>
+                <td style="padding: 4px 8px; border: 1px solid #313244;">alice@example.com</td>
+                <td style="padding: 4px 8px; border: 1px solid #313244;">2024-03-15</td>
+              </tr>
+              <tr style="color: #cdd6f4;">
+                <td style="padding: 4px 8px; border: 1px solid #313244;">2</td>
+                <td style="padding: 4px 8px; border: 1px solid #313244;">Bob</td>
+                <td style="padding: 4px 8px; border: 1px solid #313244;">bob@test.com</td>
+                <td style="padding: 4px 8px; border: 1px solid #313244;">2024-03-16</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div style="background: #1e1e2e; color: #a6e3a1; padding: 6px 16px; border: 1px solid #444; border-radius: 0 0 6px 6px; display: flex; justify-content: space-between; font-size: 12px;">
+    <span>🟢 Connected</span>
+    <span>📦 localhost:5432</span>
+    <span>🗄️ myapp_db</span>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>布局划分</h3>
+  <div class="options" data-multiselect>
+    <div class="option selected" data-choice="ok" onclick="toggleSelect(this)">
+      <div class="letter">✓</div>
+      <div class="content">
+        <h3>布局结构符合预期</h3>
+        <p>侧边栏 + SQL输入 + 结果区 + 状态栏，四个区域划分正确</p>
+      </div>
+    </div>
+    <div class="option" data-choice="want-different" onclick="toggleSelect(this)">
+      <div class="letter">!</div>
+      <div class="content">
+        <h3>需要调整布局</h3>
+        <p>我希望区域划分或比例有所不同</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p style="margin-top: 16px; color: #888;">打开浏览器查看布局预览：<a href="http://localhost:54776">http://localhost:54776</a></p>

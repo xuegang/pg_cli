@@ -1,0 +1,8 @@
+/Users/tq/testopenspec/pg_cli/target/debug/deps/objc2_system_configuration-838c9c5d0e278571.d: /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/lib.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/generated/mod.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/generated/SCDynamicStore.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/generated/SCDynamicStoreCopySpecific.rs
+
+/Users/tq/testopenspec/pg_cli/target/debug/deps/libobjc2_system_configuration-838c9c5d0e278571.rmeta: /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/lib.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/generated/mod.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/generated/SCDynamicStore.rs /Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/generated/SCDynamicStoreCopySpecific.rs
+
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/lib.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/generated/mod.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/generated/SCDynamicStore.rs:
+/Users/tq/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-system-configuration-0.3.2/src/generated/SCDynamicStoreCopySpecific.rs:
